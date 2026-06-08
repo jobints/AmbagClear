@@ -2,12 +2,14 @@ import { getNetworkPassphrase } from "./stellar";
 
 type FreighterResponse<T> = T | { error?: string; result?: T };
 
-function unwrapFreighterResponse<T>(response: FreighterResponse<T>): T {
+function unwrapFreighterResponse<T>(response: any): T {
   if (response && typeof response === "object" && "error" in response && response.error) {
     throw new Error(String(response.error));
   }
-  if (response && typeof response === "object" && "result" in response) {
-    return response.result as T;
+  if (response && typeof response === "object") {
+    if ("address" in response) return response.address as T;
+    if ("publicKey" in response) return response.publicKey as T;
+    if ("result" in response) return response.result as T;
   }
   return response as T;
 }
